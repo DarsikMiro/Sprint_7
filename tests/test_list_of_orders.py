@@ -1,6 +1,6 @@
 import allure
-from helpers import create_order, get_orders_list
 from data import Data
+from api import OrderApi
 
 
 @allure.suite("Тесты получения списка заказов")
@@ -11,9 +11,9 @@ class TestListOfOrders:
     )
     def test_get_orders_list(self):
         payload = Data.order_data
-        create_order(payload)
+        OrderApi.create_order(payload)
 
-        response = get_orders_list()
+        response = OrderApi.get_orders_list()
 
         assert response.status_code == 200
         assert "orders" in response.json()

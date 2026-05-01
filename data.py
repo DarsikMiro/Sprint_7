@@ -1,8 +1,4 @@
-from random_data import generate_random_string
-
-
-class Urls:
-    BASE_URL = "https://qa-scooter.education-services.ru/api/v1"
+from helpers import generate_random_string
 
 
 class Data:
@@ -34,3 +30,10 @@ class Data:
     }
 
     order_colors = [["GREY"], ["BLACK"], ["GREY", "BLACK"], []]
+
+
+class ErrorMessage:
+    not_enough_data_registration = "Недостаточно данных для создания учетной записи"
+    login_already_use = "Этот логин уже используется"
+    not_enough_data_authorization = "Недостаточно данных для входа"
+    account_not_found = "Учетная запись не найдена"

@@ -1,8 +1,8 @@
 import allure
 import pytest
-from helpers import create_courier_payload, login_courier
-from data import Data
-from random_data import generate_random_string
+from helpers import create_courier_payload, generate_random_string
+from data import Data, ErrorMessage
+from api import UserApi
 
 
 @allure.suite("Тесты логина курьера")
@@ -15,7 +15,7 @@ class TestLoginCourier:
         payload = create_courier_payload()
         login_payload = {"login": payload["login"], "password": payload["password"]}
 
-        response = login_courier(login_payload)
+        response = UserApi.login_courier(login_payload)
 
         assert response.status_code == 200
         assert "id" in response.json()
@@ -25,10 +25,10 @@ class TestLoginCourier:
     @pytest.mark.parametrize("empty_payload", Data.empty_login_payload)
     # Тест "авторизация без пароля" падает с 504 ошибкой
     def test_courier_login_without_login_or_password(self, empty_payload):
-        response = login_courier(empty_payload)
+        response = UserApi.login_courier(empty_payload)
 
         assert response.status_code == 400
-        assert response.json()["message"] == "Недостаточно данных для входа"
+        assert response.json()["message"] == ErrorMessage.not_enough_data_authorization
 
     @allure.title("Проверка ошибки при авторизации с неверными учетными данными")
     @allure.description(
@@ -40,7 +40,7 @@ class TestLoginCourier:
         login_payload = {"login": payload["login"], "password": payload["password"]}
         login_payload[invalid_field] = generate_random_string(10)
 
-        response = login_courier(login_payload)
+        response = UserApi.login_courier(login_payload)
 
         assert response.status_code == 404
-        assert response.json()["message"] == "Учетная запись не найдена"
+        assert response.json()["message"] == ErrorMessage.account_not_found

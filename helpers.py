@@ -1,7 +1,7 @@
-import requests
 import allure
-from random_data import generate_random_string
-from data import Urls
+import random
+import string
+from api import UserApi
 
 
 @allure.step("Генерируем полный набор данных для тестового курьера")
@@ -15,41 +15,22 @@ def generate_data_new_courier():
 
 
 @allure.step(
-    "Отправляем запрос на регистрацию курьера и сохраняем ответ в переменную response"
-)
-def create_courier(payload):
-    response = requests.post(f"{Urls.BASE_URL}/courier", json=payload)
-    return response
-
-
-@allure.step(
     "Отправляем запрос на регистрацию курьера и возвращаем его данные в переменную payload"
 )
 def create_courier_payload():
     payload = generate_data_new_courier()
-    create_courier(payload)
+    UserApi.create_courier(payload)
     return payload
 
 
-@allure.step(
-    "Отправляем запрос на авторизацию курьера и сохраняем ответ в переменную response"
-)
-def login_courier(payload):
-    response = requests.post(f"{Urls.BASE_URL}/courier/login", json=payload)
-    return response
+@allure.step("Генерируем случайную строку заданной длины")
+def generate_random_string(length):
+    letters = string.ascii_lowercase
+    random_string = "".join(random.choice(letters) for i in range(length))
+    return random_string
 
 
-@allure.step(
-    "Отправляем запрос на создание заказа и сохраняем ответ в переменную response"
-)
-def create_order(payload):
-    response = requests.post(f"{Urls.BASE_URL}/orders", json=payload)
-    return response
-
-
-@allure.step(
-    "Отправляем запрос на получение списка заказов и сохраняем ответ в переменную response"
-)
-def get_orders_list():
-    response = requests.get(f"{Urls.BASE_URL}/orders")
-    return response
+@allure.step("Удаляем данные о курьере")
+def delete_courier(payload):
+    courier_id = UserApi.login_courier(payload).json().get("id")
+    UserApi.delete_courier(courier_id)

@@ -1,7 +1,7 @@
 import allure
 import pytest
-from helpers import create_order
 from data import Data
+from api import OrderApi
 
 
 @allure.suite("Тесты создания заказа")
@@ -13,7 +13,7 @@ class TestCreateOrder:
         payload = Data.order_data
         payload["color"] = color
 
-        response = create_order(payload)
+        response = OrderApi.create_order(payload)
 
         assert response.status_code == 201
         assert "track" in response.json()
